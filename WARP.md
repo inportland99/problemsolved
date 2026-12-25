@@ -188,6 +188,17 @@ Append `?puzzle=N` (0-indexed) to the URL to force a specific puzzle, bypassing 
 
 This does **not** affect the real daily saved state.
 
+## Unlisted Joy Fund gift (/shefali)
+
+- `src/shefali.njk` is a standalone static gift page, deliberately **unlisted, not private**, per the owner's instruction. Anyone with the URL can view its content, fund balance, and photos. It has no authentication, passcode, Supabase dependency, or account setup.
+- Keep the page out of public navigation, collections, and sitemaps. It sets `noindex, nofollow, noarchive, noimageindex`; these request non-indexing but are not access controls. Do not add a robots.txt disallow that would prevent crawlers from seeing the noindex directive.
+- Edit `src/_data/joy_fund.json` to change the invitation, recipient, signature, or fund values. `original_cents` and `remaining_cents` are integer cents; the remaining amount must be between zero and the original amount. `src/_data/joyGift.js` validates and formats the data during every build.
+- **Updating the balance requires rebuilding and redeploying the site.** There is no expense/experience logging UI or live database balance in this first version.
+- `src/images/joy-gift/` contains the three approved public photo copies. Original local backups remain in the ignored `private-assets/shefali/` directory, which is not a runtime data source.
+- `src/assets/css/joy-gift.css` implements the expressive lilac/coral/yellow design. `src/assets/js/joy-gift/` contains the integer-cent model, optional animation bootstrap, and count-up. The balance and all content are visible without JavaScript; scroll re-entry animates from zero each time, and reduced motion shows the final value immediately.
+- Validate with `npm test`, `npm run build`, and `python3 tests/joy-gift-browser-test.py` (macOS Chrome and Node 22+). Browser checks cover direct/no-JavaScript access, real repeat-scroll animation, reduced motion, images, and narrow/tablet/desktop layouts. Optional `--screenshots /absolute/output/directory` captures full-page previews.
+- The original gift authentication migration and provisioning helper were removed before deployment; no live Supabase changes are required. Other site tools' authentication must remain untouched.
+
 ## Teacher Portal (/teacherportal)
 
 A private, authenticated teacher portal at `/teacherportal/` for managing math lessons and classroom observations. Pages live in `src/teacherportal/` and all use the `minimal.njk` layout (bare HTML shell, no site header/footer).
