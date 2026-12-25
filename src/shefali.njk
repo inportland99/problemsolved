@@ -21,17 +21,16 @@ eleventyExcludeFromCollections: true
     <header class="site-header wrap">
       <a class="brand" href="#main-content">A year of you.</a>
       <nav aria-label="Your gift">
-        <a href="#joy-fund">Your Joy Fund</a>
-        <a href="#inspiration">A little inspiration</a>
-        <a href="#reflection">Room to reflect</a>
+        <a href="#joy-fund">Joy Fund</a>
+        <a href="#inspiration">Inspiration</a>
+        <a href="#reflection">Reflection</a>
       </nav>
-      <span id="recipient-label" class="recipient-label">Just for you, {{ joyGift.recipient_name | escape }}</span>
     </header>
     <main id="main-content" tabindex="-1">
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">A little more space to be you</p>
-          <h1 id="hero-title">Give Yourself<br>the Gift of<br><em>Joy, Peace,</em><span class="headline-end">and Freedom</span></h1>
+          <p class="eyebrow">Joy, Peace, Rest, Freedom</p>
+          <h1 id="hero-title">Give Yourself<br>the Gift of<br><em>You!</em></h1>
           <p id="invitation" class="intro">{{ joyGift.invitation | escape }}</p>
           <a class="button" href="#joy-fund">Discover your Joy Fund <span aria-hidden="true">↓</span></a>
         </div>
@@ -47,7 +46,7 @@ eleventyExcludeFromCollections: true
           <div class="fund-copy">
             <p class="eyebrow">Yours to enjoy, all year long</p>
             <h2 id="fund-title">Meet your<br>Joy Fund.</h2>
-            <p>{{ joyGift.originalDisplay }} for experiences that are yours.<br>Not another responsibility. Not a reward to earn.<br>Simply room to say, “I’d love to try that.”</p>
+            <p>{{ joyGift.originalDisplay }} for any experience your heart desires.<br>Guilt-free. Just for You.</p>
           </div>
           <div class="balance-card">
             <p class="balance-label">Your joy still to come</p>
@@ -55,53 +54,52 @@ eleventyExcludeFromCollections: true
             <p id="balance-accessible" class="sr-only">{{ joyGift.remainingDisplay }} remaining in your Joy Fund.</p>
             <progress id="balance-progress" max="100" value="{{ joyGift.remainingPercent }}" aria-label="Joy Fund remaining"></progress>
             <div class="balance-meta"><span>Available to enjoy</span><span>of {{ joyGift.originalDisplay }} gifted</span></div>
-            <p class="balance-note">No perfect plan needed. Just a place to begin.</p>
+            <p class="balance-note">Play, experiment, and have fun!</p>
           </div>
         </div>
       </section>
       <section class="ideas wrap" id="inspiration" aria-labelledby="ideas-title">
-        <div class="section-heading"><h2 id="ideas-title">Follow a little spark.</h2><p>Three starting points. No rules.</p></div>
+        <div class="section-heading"><h2 id="ideas-title">Find Your Spark.</h2></div>
         <div class="idea-cards">
           <article class="idea-card creativity">
             <div class="card-top"><span>01 / MAKE SOMETHING</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 31l3-10L28 4l8 8-17 17-11 2zm4-9 7 7M25 7l8 8M7 36h27"/></svg></div>
-            <h3>Creativity</h3><p>Make room for your imagination.</p>
-            <ul><li>Get your hands into pottery</li><li>Paint, write, or pick up a camera</li><li>Learn an instrument, just because</li></ul>
+            <h3>Creativity</h3><p>Exercise your imagination.</p>
+            <ul><li>Make pottery</li><li>Paint, write, or pick up a camera</li><li>Learn an instrument, just because</li></ul>
           </article>
           <article class="idea-card exploration">
             <div class="card-top"><span>02 / GO SOMEWHERE</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><path d="m26 13-4 11-9 4 4-11zM20 1v4m0 30v4M1 20h4m30 0h4"/></svg></div>
-            <h3>Exploration</h3><p>Let curiosity choose the way.</p>
-            <ul><li>Take yourself on a solo weekend</li><li>Find a new trail or a new city</li><li>Try a class you know nothing about</li></ul>
+            <h3>Exploration</h3><p>Let curiosity guide you.</p>
+            <ul><li>Take a solo expedition</li><li>Find a new trail or a new park</li><li>Try a class you know nothing about</li></ul>
           </article>
           <article class="idea-card connection">
             <div class="card-top"><span>03 / FEEL CONNECTED</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34S3 24 3 13C3 3 16 1 20 10 24 1 37 3 37 13c0 11-17 21-17 21z"/></svg></div>
             <h3>Connection</h3><p>Spend time with your people.</p>
-            <ul><li>Plan a weekend away with friends</li><li>Find a retreat that speaks to you</li><li>Share a meal, a show, an adventure</li></ul>
+            <ul><li>Plan a girls trip</li><li>Find a retreat where you can heal and relax</li><li>Share a meal, a show, or an adventure</li></ul>
           </article>
         </div>
-        <p class="permission">These are invitations, not a to-do list. Rest counts, too.</p>
+        <p class="permission">Do whatever you like, whenever you like. It's already paid for!</p>
       </section>
       <section class="reflection band" id="reflection" aria-labelledby="reflection-title">
         <div class="reflection-grid wrap">
           <figure class="memories">
             <img id="memory-one" class="memory one" src="{{ '/images/joy-gift/memory-one.jpg' | url }}" width="796" height="1024" alt="A smiling family portrait" loading="lazy">
             <img id="memory-two" class="memory two" src="{{ '/images/joy-gift/memory-two.jpg' | url }}" width="796" height="1024" alt="A joyful hug" loading="lazy">
-            <figcaption>You are loved. And you are your own.</figcaption>
           </figure>
           <div class="reflection-copy">
-            <p class="eyebrow">A moment, just for yourself</p><h2 id="reflection-title">Come back to you.</h2>
-            <p class="reflection-intro">No right answers. No need to figure it all out today.<br>Just a few questions to sit with.</p>
+            <p class="eyebrow">When you have time to yourself</p><h2 id="reflection-title">Rediscover <b>Your</b> Wants, Desires, and Joy.</h2>
+            <p class="reflection-intro">A few prompts to help you reflect.</p>
             <ol class="questions">
+              <li>What would I do if no one needed me today?</li>
               <li>What do I miss about myself?</li>
+              <li>What did I love to do or play as a child?</li>
               <li>What do I love (or not love) about who I am now?</li>
               <li>What do I need that I’m not getting?</li>
-              <li>What would I do if no one needed me today?</li>
             </ol>
-            <p class="reflection-note">A quiet invitation to reflect. Nothing to submit. Nothing to prove.</p>
           </div>
         </div>
       </section>
     </main>
-    <footer><p>A year for more of what lights you up.</p><small id="signature">{{ joyGift.signature | escape }}</small></footer>
+    <footer><p>Smile! Rest! Heal! <br />Be carefree! </p><small id="signature">{{ joyGift.signature | escape }}</small></footer>
   </div>
 </body>
 </html>
