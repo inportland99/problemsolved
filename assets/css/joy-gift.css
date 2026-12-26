@@ -74,11 +74,15 @@ h3 { font-size: 32px; line-height: 1.2; letter-spacing: -.6px; margin: 0 0 8px; 
 .permission { text-align: center; color: var(--muted); font: italic 17px/1.6 Georgia, serif; margin: 26px 0 0; }
 .reflection { background: #f4ebdf; padding-block: 65px; }
 .reflection-grid { display: grid; grid-template-columns: .95fr 1.05fr; gap: 90px; align-items: center; }
-.memories { position: relative; height: 490px; margin: 0; }
-.memory { position: absolute; width: 49%; height: auto; aspect-ratio: 260/335; object-fit: cover; background: white; padding: 9px 9px 33px; }
-.memory.one { left: 0; top: 16px; transform: rotate(-9deg); box-shadow: -10px 10px 0 #d8e7a9; }
-.memory.two { right: 0; top: 93px; transform: rotate(8deg); box-shadow: 10px 10px 0 #edb6c6; }
-.memories figcaption { position: absolute; bottom: -3px; left: 12px; font: italic 20px/1.5 Georgia, serif; }
+.joy-memories { width: 100%; min-width: 0; margin: 8px 0; }
+.joy-collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; padding: 8px; }
+.joy-tile { margin: 0; padding: 8px 8px 22px; background: white; position: relative; }
+.joy-tile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.joy-tile:nth-child(1) { transform: rotate(-5deg); box-shadow: -7px 7px 0 #d8e7a9; }
+.joy-tile:nth-child(2) { transform: rotate(4deg); box-shadow: 7px 7px 0 #edb6c6; }
+.joy-tile:nth-child(3) { transform: rotate(3deg); box-shadow: -7px 7px 0 #f8e59c; }
+.joy-tile:nth-child(4) { transform: rotate(-4deg); box-shadow: 7px 7px 0 #d8c5ef; }
+.joy-tile:nth-child(3) img { object-position: 50% 70%; }
 .reflection .eyebrow { margin-bottom: 16px; }
 .reflection-intro { font-size: 15px; color: var(--muted); margin: 0 0 16px; }
 .questions { list-style: none; counter-reset: question; padding: 0; margin: 0; }
@@ -101,7 +105,6 @@ footer small { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; 
   .balance-card { padding-inline: 25px; }
   .amount { font-size: 70px; letter-spacing: -4px; }
   .idea-card { padding-inline: 20px; }
-  .memories { height: 365px; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 44px); }
@@ -137,9 +140,8 @@ footer small { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; 
   .reflection-grid { grid-template-columns: 1fr; gap: 36px; }
   .reflection-copy { grid-row: 1; }
   .questions li { font-size: 20px; }
-  .memories { width: min(91%, 480px); justify-self: center; height: auto; aspect-ratio: 1.1; margin-top: 5px; margin-bottom: 10px; }
-  .memory.one { top: 0; }.memory.two { top: 45px; }
-  .memories figcaption { bottom: -10px; left: 0; font-size: 16px; }
+  .joy-collage { gap: 20px 14px; padding: 6px; }
+  .joy-tile { padding: 6px 6px 17px; }
   footer p { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
