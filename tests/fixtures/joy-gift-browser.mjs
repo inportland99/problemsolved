@@ -14,7 +14,11 @@ try {
   assert(document.querySelector('#balance-visual').textContent === expected, 'balance already rendered before JavaScript');
   assert(document.querySelector('#balance-accessible').textContent.includes(expected), 'accessible real balance');
   assert(document.querySelectorAll('.idea-card').length === 3, 'three idea cards');
-  assert(document.querySelectorAll('.questions li').length === 4, 'four reflection prompts');
+  assert(document.querySelectorAll('.questions li').length === 5, 'five existing reflection prompts');
+  assert(document.querySelectorAll('#gift-screen img').length === 5, 'hero plus four collage photos');
+  assert(new URL(document.querySelector('#hero-photo').src).pathname === '/images/joy-gift/hero.jpg', 'hero remains unchanged');
+  assert(document.querySelectorAll('.joy-collage img').length === 4, 'four collage photos');
+  assert(getComputedStyle(document.querySelector('.joy-collage')).gridTemplateColumns.split(' ').length === 2, 'two-column collage');
   assert(document.documentElement.scrollWidth <= innerWidth, `no horizontal overflow at ${innerWidth}px`);
   assert(document.querySelector('meta[name="robots"]').content.includes('noindex'), 'noindex metadata');
   for (const image of document.querySelectorAll('#gift-screen img')) {
@@ -23,6 +27,11 @@ try {
     await image.decode();
     assert(image.naturalWidth > 0, 'photo loads');
   }
+  for (const image of document.querySelectorAll('.joy-collage img')) {
+    assert(image.naturalHeight > image.naturalWidth, 'collage portrait orientation is normalized');
+    assert(image.alt && image.hasAttribute('width') && image.hasAttribute('height'), 'accessible photos with reserved dimensions');
+  }
+  assert(document.documentElement.scrollWidth <= innerWidth, 'loaded collage does not overflow');
   const counter = initGiftPage({
     counterFactory(options) {
       return animation ? createBalanceCounter(options) : createBalanceCounter({ ...options, motion: { matches: true } });

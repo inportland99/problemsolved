@@ -15,8 +15,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ASSETS = {
     "/assets/js/joy-gift/page.mjs", "/assets/js/joy-gift/counter.mjs",
     "/assets/js/joy-gift/model.mjs", "/assets/css/joy-gift.css",
-    "/images/joy-gift/hero.jpg", "/images/joy-gift/memory-one.jpg",
-    "/images/joy-gift/memory-two.jpg",
+    "/images/joy-gift/hero.jpg", "/images/joy-gift/joy-cabin.webp",
+    "/images/joy-gift/joy-tropical.webp", "/images/joy-gift/joy-ocean.webp",
+    "/images/joy-gift/joy-rain.webp",
 }
 
 

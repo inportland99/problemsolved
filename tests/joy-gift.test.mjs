@@ -128,7 +128,21 @@ test('gift is unlisted and statically rendered without authentication', () => {
   assert.match(page, /connect-src 'none'/);
   assert.doesNotMatch(page, /login|sign-out|supabase|gift-template|<form/);
   assert.match(page, /id="balance-visual"[^>]*>{{ joyGift.remainingDisplay }}/);
-  assert.equal((page.match(/\/images\/joy-gift\//g) || []).length, 3);
+  assert.equal((page.match(/\/images\/joy-gift\//g) || []).length, 5);
   const navigation = readFileSync(new URL('../src/_includes/base.njk', import.meta.url), 'utf8');
   assert.doesNotMatch(navigation, /\/shefali\//);
+});
+
+test('approved collage uses four optimized joy photos without replacing the hero', () => {
+  const page = readFileSync(new URL('../src/shefali.njk', import.meta.url), 'utf8');
+  assert.match(page, /id="hero-photo" src="{{ '\/images\/joy-gift\/hero\.jpg' \| url }}"/);
+  assert.doesNotMatch(page, /memory-one\.jpg|memory-two\.jpg|IMG_\d+\.jpeg/);
+  assert.equal((page.match(/class="joy-tile"/g) || []).length, 4);
+  for (const name of ['cabin', 'tropical', 'ocean', 'rain']) {
+    const image = readFileSync(new URL(`../src/images/joy-gift/joy-${name}.webp`, import.meta.url));
+    assert.equal(image.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(image.length < 250000, `${name} is optimized for the collage`);
+    assert.match(page, new RegExp(`joy-${name}\\.webp`));
+  }
 });

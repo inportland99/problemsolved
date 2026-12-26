@@ -81,10 +81,14 @@ eleventyExcludeFromCollections: true
       </section>
       <section class="reflection band" id="reflection" aria-labelledby="reflection-title">
         <div class="reflection-grid wrap">
-          <figure class="memories">
-            <img id="memory-one" class="memory one" src="{{ '/images/joy-gift/memory-one.jpg' | url }}" width="796" height="1024" alt="A smiling family portrait" loading="lazy">
-            <img id="memory-two" class="memory two" src="{{ '/images/joy-gift/memory-two.jpg' | url }}" width="796" height="1024" alt="A joyful hug" loading="lazy">
-          </figure>
+          <div class="joy-memories">
+            <div class="joy-collage" role="group" aria-label="Four moments of joy">
+              <figure class="joy-tile"><img src="{{ '/images/joy-gift/joy-cabin.webp' | url }}" width="720" height="960" alt="Shefali raising her arms joyfully in a cabin" loading="lazy" decoding="async"></figure>
+              <figure class="joy-tile"><img src="{{ '/images/joy-gift/joy-tropical.webp' | url }}" width="754" height="960" alt="Shefali celebrating with raised arms on a tropical adventure" loading="lazy" decoding="async"></figure>
+              <figure class="joy-tile"><img src="{{ '/images/joy-gift/joy-ocean.webp' | url }}" width="675" height="960" alt="Shefali smiling with her arms raised beside the ocean" loading="lazy" decoding="async"></figure>
+              <figure class="joy-tile"><img src="{{ '/images/joy-gift/joy-rain.webp' | url }}" width="765" height="960" alt="Shefali enjoying the rain with her arms in the air" loading="lazy" decoding="async"></figure>
+            </div>
+          </div>
           <div class="reflection-copy">
             <p class="eyebrow">When you have time to yourself</p><h2 id="reflection-title">Rediscover <b>Your</b> Wants, Desires, and Joy.</h2>
             <p class="reflection-intro">A few prompts to help you reflect.</p>
