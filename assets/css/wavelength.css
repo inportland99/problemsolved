@@ -44,8 +44,7 @@
   flex: 0 0 auto;
 }
 
-.wl-round-chip,
-.wl-topbar-spacer {
+.wl-round-chip {
   flex: 1 1 0;
   font-size: clamp(0.9rem, 2.2vh, 1.6rem);
   font-weight: 700;
@@ -66,41 +65,93 @@
   opacity: 0.85;
 }
 
-/* Labels sit either side of the dial, top-aligned with the peak of the arc.
-   The dial itself spans nearly the full width of the viewport. */
+/* ---- Scoreboard ---- */
+
+.wl-scoreboard {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6em;
+}
+
+.wl-team {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.2em 0.7em;
+  border: 1px solid #3d3873;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: clamp(0.7rem, 1.7vh, 1.1rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  transition: opacity 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+
+/* The team currently moving the needle this round. */
+.wl-team.is-active {
+  opacity: 1;
+  border-color: #ffc738;
+  background: rgba(255, 199, 56, 0.1);
+}
+
+.wl-team-name {
+  min-width: 2ch;
+  max-width: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+  cursor: text;
+}
+
+.wl-team-name:focus {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.wl-team-score {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shown briefly after a reveal, next to each team's running total. */
+.wl-team-delta {
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Labels sit in their own row above the dial, so widening them never
+   competes with (or shrinks) the dial's own width. */
 .wl-stage {
   flex: 1 1 auto;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1vw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.2vh;
   min-height: 0;
   overflow: hidden;
 }
 
-/* Width-driven so the box matches the drawing exactly (no letterboxing),
-   with a thin margin reserved on each side for the spectrum labels. */
+.wl-label-row {
+  flex: 0 0 auto;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 2vw;
+}
+
+/* Width-driven so the box matches the drawing exactly (no letterboxing). */
 .wl-gauge-wrap {
   position: relative;
   flex: 0 1 auto;
-  width: 84%;
+  width: 92%;
   max-height: 100%;
   aspect-ratio: 1000 / 560;
-}
-
-/* Portrait / very narrow: stack the dial above the two labels. */
-@media (max-aspect-ratio: 4 / 3) {
-  .wl-stage {
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .wl-gauge-wrap {
-    order: -1;
-    flex: 1 0 100%;
-    height: auto;
-    width: 100%;
-  }
 }
 
 .wl-gauge {
@@ -236,12 +287,9 @@
 /* ---- Spectrum labels ---- */
 
 .wl-label {
-  flex: 0 1 10.5%;
+  flex: 0 1 20%;
   min-width: 0;
-  /* Nudges the label's cap-height down to roughly meet the peak of the arc
-     (the apex sits about 7% of the dial's height below its top edge). */
-  padding-top: 1.6vh;
-  font-size: clamp(1rem, 3.1vh, 2.3rem);
+  font-size: clamp(2.5rem, 5vh, 3rem);
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: -0.01em;
@@ -261,13 +309,6 @@
 .wl-label--right {
   text-align: right;
   color: #ffc738;
-}
-
-@media (max-aspect-ratio: 4 / 3) {
-  .wl-label {
-    flex: 1 1 40%;
-    padding-top: 0;
-  }
 }
 
 /* ---- Score readout ---- */
@@ -347,6 +388,16 @@
 .wl-btn:hover {
   background: rgba(255, 255, 255, 0.13);
   color: #fff;
+}
+
+.wl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.wl-btn:disabled:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--wl-dim);
 }
 
 .wl-btn--wide {
@@ -449,6 +500,89 @@
   color: #fff;
   font-weight: 700;
   text-align: center;
+}
+
+/* ---- Confirmation modal ---- */
+
+.wl-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 4, 15, 0.72);
+}
+
+.wl-modal {
+  width: min(28rem, 86vw);
+  padding: 1.8rem 1.6rem;
+  border: 1px solid #3d3873;
+  border-radius: 1.2rem;
+  background: #16143a;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.wl-modal-title {
+  font-size: clamp(1.2rem, 3vh, 1.8rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wl-modal-sub {
+  margin-top: 0.6rem;
+  color: var(--wl-dim);
+  font-size: clamp(0.8rem, 1.8vh, 1rem);
+}
+
+.wl-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+
+.wl-btn--primary {
+  border-color: #ffc738;
+  background: rgba(255, 199, 56, 0.16);
+  color: #ffc738;
+}
+
+.wl-btn--primary:hover {
+  background: rgba(255, 199, 56, 0.28);
+  color: #fff;
+}
+
+/* ---- Steal call panel ---- */
+
+/* Shown only in the 'awaiting-call' phase, once the needle is locked and
+   before the reveal — the opposing team calls left/right of the needle. */
+.wl-steal-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wl-steal-prompt {
+  font-size: clamp(0.85rem, 2vh, 1.1rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--wl-ink);
+}
+
+.wl-steal-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.wl-steal-actions .is-selected {
+  border-color: #ffc738;
+  background: rgba(255, 199, 56, 0.18);
+  color: #fff;
 }
 
 /* ============================================================

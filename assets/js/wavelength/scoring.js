@@ -100,3 +100,16 @@ export function randomTarget() {
   const span = 1 - TARGET_HALF_WIDTH * 2;
   return TARGET_HALF_WIDTH + Math.random() * span;
 }
+
+/**
+ * The steal mechanic: after the active team's needle is locked, the
+ * opposing team calls whether the real target sits left or right of it.
+ * @param {number} needlePosition 0..1, the locked needle
+ * @param {number} targetPosition 0..1
+ * @param {'left'|'right'} call
+ * @returns {boolean} true if `call` matches the side the target is actually on
+ */
+export function stealCorrect(needlePosition, targetPosition, call) {
+  const side = targetPosition >= needlePosition ? 'right' : 'left';
+  return call === side;
+}
