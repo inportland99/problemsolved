@@ -98,6 +98,7 @@
     <div class="wl-controls">
       <button type="button" class="wl-btn" id="wl-btn-left" aria-label="Move needle left">&#9664;</button>
       <button type="button" class="wl-btn" id="wl-btn-right" aria-label="Move needle right">&#9654;</button>
+      <button type="button" class="wl-btn wl-btn--wide" id="wl-btn-category" title="Pick a different spectrum (before locking in)">New Category</button>
       <button type="button" class="wl-btn wl-btn--wide" id="wl-btn-reveal">Reveal</button>
       <button type="button" class="wl-btn wl-btn--wide" id="wl-btn-next">Next</button>
     </div>
@@ -109,6 +110,7 @@
       <span>&middot;</span> <kbd>S</kbd> skip steal
       <span>&middot;</span> <kbd>N</kbd> next
       <span>&middot;</span> <kbd>R</kbd> reroll
+      <span>&middot;</span> <kbd>C</kbd> category
       <span>&middot;</span> <kbd>F</kbd> fullscreen
       <span>&middot;</span> <kbd>Q</kbd> qr
     </p>
@@ -134,7 +136,7 @@
 
 <script type="module">
   
-  import { initBoard } from '/assets/js/wavelength/board.js?v=10';
+  import { initBoard } from '/assets/js/wavelength/board.js?v=11';
 
   try {
     initBoard(document.getElementById('wl-board'));

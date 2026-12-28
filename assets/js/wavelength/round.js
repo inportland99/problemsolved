@@ -1,7 +1,7 @@
 // CACHE-BUSTING: see the comment in board.js. Bump this "?v=N" alongside
 // every other one in this feature whenever any wavelength JS file changes.
-import { pickPrompt } from './prompts.js?v=10';
-import { randomTarget } from './scoring.js?v=10';
+import { pickPrompt } from './prompts.js?v=11';
+import { randomTarget } from './scoring.js?v=11';
 
 /**
  * A round is the complete, self-contained description of what is being
@@ -34,6 +34,16 @@ export function newRound(previousNumber = 0, previousPromptIndex = undefined) {
 /** Re-roll only the target, keeping the same spectrum and round number. */
 export function rerollTarget(round) {
   return { ...round, target: randomTarget() };
+}
+
+/**
+ * Change the category (the left/right spectrum prompt) without advancing
+ * the round number, picking a fresh target to go with it. Used when the
+ * board wants a different spectrum before anyone has started guessing.
+ */
+export function rerollCategory(round) {
+  const { index, prompt } = pickPrompt(round.promptIndex);
+  return { ...round, left: prompt.left, right: prompt.right, promptIndex: index, target: randomTarget() };
 }
 
 /**
