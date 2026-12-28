@@ -12,7 +12,10 @@ area is, and gives a clue.
 ```text
 LEFT / RIGHT          = move needle
 SHIFT + LEFT / RIGHT  = fine movement
-SPACE                 = reveal
+SPACE                 = lock the needle, then (after the steal call) reveal
+,  .                  = opposing team calls LEFT / RIGHT of the needle
+S                     = skip the steal call for this round
+ESCAPE                = cancel the "lock in?" confirmation
 N                     = next round
 F                     = fullscreen
 R                     = reroll target
@@ -20,27 +23,37 @@ R                     = reroll target
 
 Also supported:
 
-- `ENTER` — same as `SPACE` (reveal)
+- `ENTER` — same as `SPACE`
 - `PAGE UP` / `PAGE DOWN` — same as left / right, so most presentation
   clickers work without any setup
 - `Q` — enlarge the QR code (or just click it)
 
 Tap an arrow key to nudge the needle; hold it down to glide continuously.
-The needle locks once the round is revealed, so the score can't drift.
+The needle can only move during the "aiming" phase, before it's locked.
 
-There are also small `◀ ▶ Reveal Next` buttons at the bottom of the screen
-as a mouse/trackpad backup.
+There are also on-screen `◀ ▶ Reveal Next` buttons, a `Lock It In` /
+`Cancel` pair in the confirmation popup, and `Left / Right / Skip Steal`
+buttons for the steal call — all mouse/trackpad backups for the keys above.
 
 ## How to play
 
 1. Open `/personal/wavelength/` on the laptop and press `F` for fullscreen.
+   Edit the two team names directly in the scoreboard at the top (they
+   default to "Team 1" / "Team 2"); the highlighted team is the one
+   guessing this round, alternating automatically each round.
 2. One person — the clue giver — scans the QR code in the bottom-right corner.
    Their phone shows the hidden scoring area for this round. Press `Q` first if
    you want to make the QR bigger for them.
 3. They give a one-word (or one-phrase) clue that lands where the target is.
 4. The room argues. You move the needle with the arrow keys.
-5. Press `SPACE`. The scoring area animates in and the score appears.
-6. Press `N` for a new spectrum, a new target, and a fresh QR code.
+5. Press `SPACE` and confirm "Lock in the needle?" — the needle is now frozen.
+6. The **other** team privately calls whether the real target is LEFT or
+   RIGHT of the locked needle (buttons, or `,` / `.` — `S` to skip).
+7. Press `SPACE` again. The scoring area animates in, the active team's
+   score is added, and the scoreboard updates (including the steal point,
+   if earned).
+8. Press `N` for a new spectrum, a new target, a fresh QR code, and the
+   other team now gets to guess.
 
 The clue giver's phone shows **no needle**, on purpose — so they can't watch
 the room close in and unconsciously react.
@@ -62,8 +75,19 @@ These widths are deliberately narrower than a standard Wavelength board, to
 keep the needle honest. Tune them in `src/assets/js/wavelength/scoring.js`
 (the `BANDS` array) if you want it easier or harder.
 
-There is no running total. Each round is scored on its own; keep score out
-loud if you want to.
+### Stealing a point
+
+After the active team's needle is locked (before the reveal), the other
+team calls whether the real target is to the left or right of it. If
+they're right, they steal **1 point** — *unless* the active team nailed the
+exact 4-point center, which blocks the steal no matter what was called.
+
+### Scoreboard
+
+Both teams' scores are tracked live in the scoreboard at the top of the
+board screen and accumulate for as long as the page stays open. Refreshing
+the page starts a brand new game (scores, team names, and round number all
+reset) — there's no save file, by design (see Deployment below).
 
 ## Adding your own spectrum prompts
 
@@ -115,8 +139,9 @@ Nothing special. Push to `main` and the existing GitHub Actions workflow
 builds the site and publishes it to GitHub Pages.
 
 **There are no environment variables, no database, and no setup steps.**
-The board holds the round in memory and hands it to the phone inside the QR
-code's URL, so the whole game is a pair of static pages.
+The board holds the round (and the scoreboard) in memory and hands the round
+to the phone inside the QR code's URL, so the whole game is a pair of
+static pages.
 
 ## Implementation notes
 

@@ -394,11 +394,27 @@ All positions are normalized `0.0`–`1.0` (`0.0` = far left, `1.0` = far right)
 
 Scoring bands are half-widths measured from the target center — 4 pts ≤ 0.02, 3 pts ≤ 0.06, 2 pts ≤ 0.12, else 0 — giving the classic `2 | 3 | 4 | 3 | 2` strip 24% of the spectrum wide (deliberately narrower than a standard Wavelength board). `randomTarget()` is constrained to `[0.12, 0.88]` so the whole scoring area always stays on the dial. There is no running score total by design.
 
-### Board controls
+### Board controls and game-loop phases
 
-`Left`/`Right` move (0.01 per tap, continuous glide while held); `Shift+Left`/`Shift+Right` fine-move (0.002); `PageUp`/`PageDown` mirror left/right for presentation clickers; `Space`/`Enter` reveal; `N` next round; `R` reroll target (before reveal only); `F` fullscreen; `Q` enlarge the QR. The needle is locked once revealed so the displayed score cannot drift.
+`Left`/`Right` move (0.01 per tap, continuous glide while held); `Shift+Left`/`Shift+Right` fine-move (0.002); `PageUp`/`PageDown` mirror left/right for presentation clickers; `R` reroll target; `F` fullscreen; `Q` enlarge the QR.
 
-The needle uses a rAF loop that eases a rendered position toward the true position, so taps and holds both look smooth. Rotation is applied as a CSS `transform` on the SVG group with `transform-box: view-box; transform-origin: 500px 500px`.
+`board.js` drives a `state.phase` state machine instead of a single reveal flag: `'aiming' -> 'confirming' -> 'awaiting-call' -> 'revealed'`. `Space`/`Enter` (`handlePrimaryAction()`) advances through it: in `aiming` it opens a confirmation modal (`openConfirm()`); in `confirming` it locks the needle and opens the steal-call UI (`confirmLock()`); in `awaiting-call` it performs the actual reveal (`doReveal()`). `Escape` cancels the confirmation modal back to `aiming`. `moveNeedle()`/`startHold()`/`reroll()` only act during `aiming`. `N` (`nextRound()`) resets to `aiming` and flips `state.activeTeamIndex`. `root.dataset.phase` and `root.dataset.revealed` (kept for the existing `[data-revealed='true']` CSS hook) mirror the phase for styling.
+
+During `awaiting-call`, the opposing team (`opposingTeamIndex()`) calls left/right of the locked needle via on-screen buttons or the `,`/`.` keys (`S` to skip) — see Steal mechanic below. Keydown handling ignores events whose `target.isContentEditable` is true, so typing into a scoreboard team-name field never triggers a shortcut.
+
+The needle uses a rAF loop that eases a rendered position toward the true position, so taps and holds both look smooth. Rotation is applied as a CSS `transform` on the SVG group; see the layout note below for why `transform-origin` isn't used for the pivot.
+
+### Steal mechanic
+
+After the active team's needle is locked (`awaiting-call`) and before the reveal, the opposing team calls which side of the needle the real target is on. `scoring.js`'s `stealCorrect(needlePosition, targetPosition, call)` is a pure left/right comparison. In `doReveal()`, the opposing team gets +1 if `state.steal.called` is set, `stealCorrect(...)` is true, AND the active team's score for the round is not the top 4-point band (nailing the center always blocks the steal, regardless of the call).
+
+### Scoreboard and teams
+
+`state.teams` is a fixed 2-element array (`{ name, score }`), rendered in a `.wl-scoreboard` bar in the board's top bar. Team names are plain inline-editable (`contenteditable`) spans, defaulting to "Team 1"/"Team 2"; there is no persistence, matching the rest of this feature's backend-free design — refreshing the page resets scores and names along with the round. `state.activeTeamIndex` marks which team is guessing (`.is-active`) this round; `nextRound()` flips it via `opposingTeamIndex()` so teams alternate automatically.
+
+### Layout
+
+The two spectrum labels render in a `.wl-label-row` above the dial (`.wl-stage` is a column flex container), not beside it, so widening the labels never competes with the dial's own width (`.wl-gauge-wrap` at `width: 92%`).
 
 ## Mah Jongg Reference (/personal/mahjong)
 

@@ -7,10 +7,10 @@
 // wavelength-clue.njk. Otherwise phones that already cached the old module
 // keep running stale code after a deploy (this bit us once: a decoder fix
 // shipped, but a phone's cached copy of round.js still ran the old logic).
-import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=6';
-import { newRound, rerollTarget, clueUrlForRound } from './round.js?v=6';
-import { bandRanges, calculateScore, clampPosition } from './scoring.js?v=6';
-import { renderQr } from './qr.js?v=6';
+import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=8';
+import { newRound, rerollTarget, clueUrlForRound } from './round.js?v=8';
+import { bandRanges, calculateScore, clampPosition, stealCorrect } from './scoring.js?v=8';
+import { renderQr } from './qr.js?v=8';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -45,6 +45,30 @@ export function initBoard(root) {
     scoreBg: root.querySelector('#wl-score-bg'),
     qr: root.querySelector('#wl-qr'),
     qrPanel: root.querySelector('#wl-qr-panel'),
+    teamEls: [
+      {
+        root: root.querySelector('#wl-team-0'),
+        name: root.querySelector('#wl-team-0-name'),
+        score: root.querySelector('#wl-team-0-score'),
+        delta: root.querySelector('#wl-team-0-delta'),
+      },
+      {
+        root: root.querySelector('#wl-team-1'),
+        name: root.querySelector('#wl-team-1-name'),
+        score: root.querySelector('#wl-team-1-score'),
+        delta: root.querySelector('#wl-team-1-delta'),
+      },
+    ],
+    revealBtn: root.querySelector('#wl-btn-reveal'),
+    nextBtn: root.querySelector('#wl-btn-next'),
+    confirmOverlay: root.querySelector('#wl-confirm-overlay'),
+    confirmLockBtn: root.querySelector('#wl-confirm-lock'),
+    confirmCancelBtn: root.querySelector('#wl-confirm-cancel'),
+    stealPanel: root.querySelector('#wl-steal-panel'),
+    stealTeamName: root.querySelector('#wl-steal-team-name'),
+    stealLeftBtn: root.querySelector('#wl-steal-left'),
+    stealRightBtn: root.querySelector('#wl-steal-right'),
+    stealSkipBtn: root.querySelector('#wl-steal-skip'),
   };
 
   const state = {
@@ -53,8 +77,25 @@ export function initBoard(root) {
     needle: 0.5,
     /** Rendered needle position, eased toward `needle`. */
     displayNeedle: 0.5,
-    revealed: false,
+    /**
+     * Game-loop phase for the current round:
+     *   'aiming'         — needle is movable, nothing locked yet
+     *   'confirming'     — confirmation modal is open (Space/Enter pressed)
+     *   'awaiting-call'  — needle is locked; opposing team may call left/right
+     *   'revealed'       — bands + score are shown; round is over
+     */
+    phase: 'aiming',
     score: null,
+    /** Points each team gained this round, indexed like `teams`; set once revealed. */
+    roundDeltas: null,
+    /** The opposing team's steal call for this round, if any. */
+    steal: { called: null, decided: false },
+    teams: [
+      { name: 'Team 1', score: 0 },
+      { name: 'Team 2', score: 0 },
+    ],
+    /** Index into `teams` of the team currently moving the needle. */
+    activeTeamIndex: 0,
     held: { direction: 0, fine: false, startedAt: 0 },
   };
 
@@ -66,7 +107,6 @@ export function initBoard(root) {
     el.round.textContent = state.round.number;
     el.leftLabel.textContent = state.round.left;
     el.rightLabel.textContent = state.round.right;
-    root.dataset.revealed = String(state.revealed);
   }
 
   function renderNeedle() {
@@ -121,6 +161,52 @@ export function initBoard(root) {
     el.scoreBg.setAttribute('rx', ((box.height + padY * 2) / 2).toFixed(2));
   }
 
+  /** Index of the team NOT currently moving the needle. */
+  function opposingTeamIndex() {
+    return state.activeTeamIndex === 0 ? 1 : 0;
+  }
+
+  function renderTeams() {
+    state.teams.forEach((team, i) => {
+      const teamEl = el.teamEls[i];
+      teamEl.score.textContent = team.score;
+      // Don't clobber the text while the moderator is actively editing it.
+      if (document.activeElement !== teamEl.name) {
+        teamEl.name.textContent = team.name;
+      }
+      const isActive = i === state.activeTeamIndex;
+      teamEl.root.classList.toggle('is-active', isActive);
+      teamEl.root.classList.toggle('is-opposing', !isActive);
+
+      // Show how many points each team just gained, until the next round.
+      if (state.phase === 'revealed' && state.roundDeltas) {
+        teamEl.delta.textContent = `+${state.roundDeltas[i]}`;
+        teamEl.delta.hidden = false;
+      } else {
+        teamEl.delta.hidden = true;
+      }
+    });
+  }
+
+  function renderPhase() {
+    root.dataset.phase = state.phase;
+    // Kept for the existing `.wl-board[data-revealed='true']` CSS hook.
+    root.dataset.revealed = String(state.phase === 'revealed');
+    el.confirmOverlay.hidden = state.phase !== 'confirming';
+    el.stealPanel.hidden = state.phase !== 'awaiting-call';
+    el.revealBtn.disabled = state.phase === 'confirming' || state.phase === 'revealed';
+    el.revealBtn.textContent = state.phase === 'awaiting-call' || state.phase === 'revealed' ? 'Reveal' : 'Lock';
+    // Next only makes sense once this round's reveal has actually happened.
+    el.nextBtn.disabled = state.phase !== 'revealed';
+  }
+
+  function renderStealPanel() {
+    el.stealTeamName.textContent = state.teams[opposingTeamIndex()].name;
+    el.stealLeftBtn.classList.toggle('is-selected', state.steal.called === 'left');
+    el.stealRightBtn.classList.toggle('is-selected', state.steal.called === 'right');
+    el.stealSkipBtn.classList.toggle('is-selected', state.steal.decided && state.steal.called === null);
+  }
+
   async function refreshQr() {
     await renderQr(el.qr, clueUrlForRound(state.round));
   }
@@ -128,15 +214,77 @@ export function initBoard(root) {
   // ─── Actions ──────────────────────────────────────────────────────────
 
   function moveNeedle(delta) {
-    if (state.revealed) return;
+    if (state.phase !== 'aiming') return;
     state.needle = clampPosition(state.needle + delta);
   }
 
-  function reveal() {
-    if (state.revealed) return;
+  /** Space/Enter: what happens depends on where we are in the round. */
+  function handlePrimaryAction() {
+    if (state.phase === 'aiming') {
+      openConfirm();
+    } else if (state.phase === 'confirming') {
+      confirmLock();
+    } else if (state.phase === 'awaiting-call') {
+      doReveal();
+    }
+  }
 
-    state.revealed = true;
-    state.score = calculateScore(state.needle, state.round.target);
+  function openConfirm() {
+    if (state.phase !== 'aiming') return;
+    state.phase = 'confirming';
+    state.held.direction = 0;
+    renderPhase();
+  }
+
+  function cancelConfirm() {
+    if (state.phase !== 'confirming') return;
+    state.phase = 'aiming';
+    renderPhase();
+  }
+
+  /** Locks the needle and opens the floor for the opposing team's call. */
+  function confirmLock() {
+    if (state.phase !== 'confirming') return;
+    state.phase = 'awaiting-call';
+    state.steal = { called: null, decided: false };
+    renderStealPanel();
+    renderPhase();
+  }
+
+  /** @param {'left'|'right'|null} call null means skipping the steal. */
+  function setStealCall(call) {
+    if (state.phase !== 'awaiting-call') return;
+    state.steal = { called: call, decided: true };
+    renderStealPanel();
+  }
+
+  function doReveal() {
+    if (state.phase !== 'awaiting-call') return;
+
+    const activeIndex = state.activeTeamIndex;
+    const opposingIndex = opposingTeamIndex();
+    const activeScore = calculateScore(state.needle, state.round.target);
+
+    // Steal rule: the opposing team earns 1 point for a correct left/right
+    // call, unless the active team nailed the exact 4-point center — that
+    // blocks the steal regardless of the call.
+    const stealPoint =
+      state.steal.called &&
+      activeScore !== 4 &&
+      stealCorrect(state.needle, state.round.target, state.steal.called)
+        ? 1
+        : 0;
+
+    state.phase = 'revealed';
+    state.score = activeScore;
+    state.teams[activeIndex].score += activeScore;
+    state.teams[opposingIndex].score += stealPoint;
+
+    const roundDeltas = [0, 0];
+    roundDeltas[activeIndex] = activeScore;
+    roundDeltas[opposingIndex] = stealPoint;
+    state.roundDeltas = roundDeltas;
+
     state.held.direction = 0;
 
     // The bands are drawn now, in full, but they're covered by the opaque
@@ -144,7 +292,8 @@ export function initBoard(root) {
     // reveal animation (below) rotates it out of the way.
     renderBands();
     renderScore();
-    root.dataset.revealed = 'true';
+    renderTeams();
+    renderPhase();
 
     // Restart the CSS animations from the top. Reflow is forced via
     // getBoundingClientRect() rather than offsetWidth, since offsetWidth
@@ -157,11 +306,17 @@ export function initBoard(root) {
   }
 
   function nextRound() {
+    if (state.phase !== 'revealed') return;
+
     state.round = newRound(state.round.number, state.round.promptIndex);
     state.needle = 0.5;
     state.displayNeedle = 0.5;
-    state.revealed = false;
+    state.phase = 'aiming';
     state.score = null;
+    state.roundDeltas = null;
+    state.steal = { called: null, decided: false };
+    // Alternate which team moves the needle each round.
+    state.activeTeamIndex = opposingTeamIndex();
     state.held.direction = 0;
 
     // Snap the screen back to fully covering (no transition) for the next
@@ -173,11 +328,13 @@ export function initBoard(root) {
     renderRound();
     renderScore();
     renderNeedle();
+    renderTeams();
+    renderPhase();
     refreshQr();
   }
 
   function reroll() {
-    if (state.revealed) return;
+    if (state.phase !== 'aiming') return;
     state.round = rerollTarget(state.round);
     refreshQr();
   }
@@ -189,6 +346,13 @@ export function initBoard(root) {
     } else {
       document.documentElement.requestFullscreen().catch(() => {});
     }
+  }
+
+  function renameTeam(index, rawName) {
+    const name = rawName.trim() || `Team ${index + 1}`;
+    state.teams[index].name = name;
+    el.teamEls[index].name.textContent = name;
+    if (state.phase === 'awaiting-call') renderStealPanel();
   }
 
   // ─── Animation loop ───────────────────────────────────────────────────
@@ -220,7 +384,7 @@ export function initBoard(root) {
   // ─── Input ────────────────────────────────────────────────────────────
 
   function startHold(direction, fine) {
-    if (state.revealed) return;
+    if (state.phase !== 'aiming') return;
     if (state.held.direction === direction && state.held.fine === fine) return;
     state.held = { direction, fine, startedAt: performance.now() };
     moveNeedle(direction * (fine ? FINE_STEP : STEP));
@@ -233,6 +397,8 @@ export function initBoard(root) {
   }
 
   function onKeyDown(event) {
+    // Don't hijack keystrokes while the moderator is editing a team name.
+    if (event.target && event.target.isContentEditable) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
 
     switch (event.key) {
@@ -252,7 +418,26 @@ export function initBoard(root) {
       case 'Spacebar':
       case 'Enter':
         event.preventDefault();
-        reveal();
+        if (!event.repeat) handlePrimaryAction();
+        break;
+
+      case 'Escape':
+        event.preventDefault();
+        cancelConfirm();
+        break;
+
+      case ',':
+        if (state.phase === 'awaiting-call') {
+          event.preventDefault();
+          setStealCall('left');
+        }
+        break;
+
+      case '.':
+        if (state.phase === 'awaiting-call') {
+          event.preventDefault();
+          setStealCall('right');
+        }
         break;
 
       default:
@@ -275,6 +460,12 @@ export function initBoard(root) {
             event.preventDefault();
             el.qrPanel.classList.toggle('is-large');
             break;
+          case 's':
+            if (state.phase === 'awaiting-call') {
+              event.preventDefault();
+              setStealCall(null);
+            }
+            break;
           default:
             break;
         }
@@ -295,15 +486,33 @@ export function initBoard(root) {
   // Backup on-screen controls for mouse / trackpad.
   bindHoldButton(root.querySelector('#wl-btn-left'), () => startHold(-1, false), () => endHold(-1));
   bindHoldButton(root.querySelector('#wl-btn-right'), () => startHold(1, false), () => endHold(1));
-  root.querySelector('#wl-btn-reveal').addEventListener('click', reveal);
-  root.querySelector('#wl-btn-next').addEventListener('click', nextRound);
+  el.revealBtn.addEventListener('click', handlePrimaryAction);
+  el.nextBtn.addEventListener('click', nextRound);
   el.qrPanel.addEventListener('click', () => el.qrPanel.classList.toggle('is-large'));
+
+  el.confirmLockBtn.addEventListener('click', confirmLock);
+  el.confirmCancelBtn.addEventListener('click', cancelConfirm);
+  el.stealLeftBtn.addEventListener('click', () => setStealCall('left'));
+  el.stealRightBtn.addEventListener('click', () => setStealCall('right'));
+  el.stealSkipBtn.addEventListener('click', () => setStealCall(null));
+
+  el.teamEls.forEach((teamEl, i) => {
+    teamEl.name.addEventListener('blur', () => renameTeam(i, teamEl.name.textContent));
+    teamEl.name.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        teamEl.name.blur();
+      }
+    });
+  });
 
   // ─── Go ───────────────────────────────────────────────────────────────
 
   renderRound();
   renderNeedle();
   renderScore();
+  renderTeams();
+  renderPhase();
   refreshQr();
   requestAnimationFrame(frame);
 }

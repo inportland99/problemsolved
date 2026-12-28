@@ -10,11 +10,25 @@ pageCss: /assets/css/wavelength.css
   <header class="wl-topbar">
     <div class="wl-round-chip">Round <span id="wl-round">1</span></div>
     <div class="wl-brand">Wavelength</div>
-    <div class="wl-topbar-spacer"></div>
+    <div class="wl-scoreboard" id="wl-scoreboard">
+      <div class="wl-team" id="wl-team-0">
+        <span class="wl-team-name" id="wl-team-0-name" contenteditable="true" spellcheck="false" role="textbox" aria-label="Team 1 name">Team 1</span>
+        <span class="wl-team-score" id="wl-team-0-score">0</span>
+        <span class="wl-team-delta" id="wl-team-0-delta" hidden></span>
+      </div>
+      <div class="wl-team" id="wl-team-1">
+        <span class="wl-team-name" id="wl-team-1-name" contenteditable="true" spellcheck="false" role="textbox" aria-label="Team 2 name">Team 2</span>
+        <span class="wl-team-score" id="wl-team-1-score">0</span>
+        <span class="wl-team-delta" id="wl-team-1-delta" hidden></span>
+      </div>
+    </div>
   </header>
 
   <main class="wl-stage">
-    <div class="wl-label wl-label--left" id="wl-left-label">Worthless</div>
+    <div class="wl-label-row">
+      <div class="wl-label wl-label--left" id="wl-left-label">Worthless</div>
+      <div class="wl-label wl-label--right" id="wl-right-label">Priceless</div>
+    </div>
 
     <div class="wl-gauge-wrap">
       <svg id="wl-gauge" class="wl-gauge" viewBox="0 0 1000 560" role="img"
@@ -77,10 +91,18 @@ pageCss: /assets/css/wavelength.css
       </svg>
     </div>
 
-    <div class="wl-label wl-label--right" id="wl-right-label">Priceless</div>
   </main>
 
   <footer class="wl-footer">
+    <div class="wl-steal-panel" id="wl-steal-panel" hidden>
+      <p class="wl-steal-prompt"><span id="wl-steal-team-name">Team 2</span>: left or right of the needle?</p>
+      <div class="wl-steal-actions">
+        <button type="button" class="wl-btn" id="wl-steal-left">&larr; Left</button>
+        <button type="button" class="wl-btn" id="wl-steal-right">Right &rarr;</button>
+        <button type="button" class="wl-btn" id="wl-steal-skip">Skip Steal</button>
+      </div>
+    </div>
+
     <div class="wl-controls">
       <button type="button" class="wl-btn" id="wl-btn-left" aria-label="Move needle left">&#9664;</button>
       <button type="button" class="wl-btn" id="wl-btn-right" aria-label="Move needle right">&#9654;</button>
@@ -90,7 +112,9 @@ pageCss: /assets/css/wavelength.css
     <p class="wl-keyhints">
       <kbd>&larr;</kbd><kbd>&rarr;</kbd> move
       <span>&middot;</span> <kbd>Shift</kbd> fine
-      <span>&middot;</span> <kbd>Space</kbd> reveal
+      <span>&middot;</span> <kbd>Space</kbd> lock / reveal
+      <span>&middot;</span> <kbd>,</kbd><kbd>.</kbd> steal call
+      <span>&middot;</span> <kbd>S</kbd> skip steal
       <span>&middot;</span> <kbd>N</kbd> next
       <span>&middot;</span> <kbd>R</kbd> reroll
       <span>&middot;</span> <kbd>F</kbd> fullscreen
@@ -98,16 +122,27 @@ pageCss: /assets/css/wavelength.css
     </p>
   </footer>
 
-  <aside class="wl-qr-panel" id="wl-qr-panel" title="Scan to give the clue (press Q to enlarge)">
+  <aside class="wl-qr-panel" id="wl-qr-panel" title="Clue for the Psychic (press Q to enlarge)">
     <div class="wl-qr" id="wl-qr"></div>
-    <p class="wl-qr-caption">Scan to give the clue</p>
+    <p class="wl-qr-caption">Clue for the Psychic</p>
   </aside>
+
+  <div class="wl-modal-overlay" id="wl-confirm-overlay" hidden>
+    <div class="wl-modal" role="dialog" aria-modal="true" aria-labelledby="wl-confirm-title">
+      <p class="wl-modal-title" id="wl-confirm-title">Lock in the needle?</p>
+      <p class="wl-modal-sub">It can&rsquo;t be moved once locked.</p>
+      <div class="wl-modal-actions">
+        <button type="button" class="wl-btn" id="wl-confirm-cancel">Cancel</button>
+        <button type="button" class="wl-btn wl-btn--primary" id="wl-confirm-lock">Lock It In</button>
+      </div>
+    </div>
+  </div>
 
 </div>
 
 <script type="module">
   {# CACHE-BUSTING: keep this ?v= in sync with the imports in board.js. #}
-  import { initBoard } from '/assets/js/wavelength/board.js?v=6';
+  import { initBoard } from '/assets/js/wavelength/board.js?v=8';
 
   try {
     initBoard(document.getElementById('wl-board'));
