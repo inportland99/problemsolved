@@ -86,7 +86,9 @@ pageCss: /assets/css/wavelength.css
            matter how the drawing is scaled or letterboxed. #}
         <g id="wl-score" class="wl-score" aria-live="polite">
           <rect id="wl-score-bg" class="wl-score-bg" width="0" height="0"></rect>
-          <text id="wl-score-text" class="wl-score-text" x="500" y="380"></text>
+          <text id="wl-score-text" class="wl-score-text" x="500" y="360"></text>
+          {# Per-team point breakdown for the round, e.g. "TEAM 1 +2  TEAM 2 +1". #}
+          <text id="wl-score-breakdown" class="wl-score-breakdown" x="500" y="428"></text>
         </g>
       </svg>
     </div>
@@ -142,7 +144,7 @@ pageCss: /assets/css/wavelength.css
 
 <script type="module">
   {# CACHE-BUSTING: keep this ?v= in sync with the imports in board.js. #}
-  import { initBoard } from '/assets/js/wavelength/board.js?v=8';
+  import { initBoard } from '/assets/js/wavelength/board.js?v=10';
 
   try {
     initBoard(document.getElementById('wl-board'));

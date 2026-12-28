@@ -7,10 +7,10 @@
 // wavelength-clue.njk. Otherwise phones that already cached the old module
 // keep running stale code after a deploy (this bit us once: a decoder fix
 // shipped, but a phone's cached copy of round.js still ran the old logic).
-import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=8';
-import { newRound, rerollTarget, clueUrlForRound } from './round.js?v=8';
-import { bandRanges, calculateScore, clampPosition, stealCorrect } from './scoring.js?v=8';
-import { renderQr } from './qr.js?v=8';
+import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=10';
+import { newRound, rerollTarget, clueUrlForRound } from './round.js?v=10';
+import { bandRanges, calculateScore, clampPosition, stealCorrect } from './scoring.js?v=10';
+import { renderQr } from './qr.js?v=10';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -42,6 +42,7 @@ export function initBoard(root) {
     needle: root.querySelector('#wl-needle'),
     score: root.querySelector('#wl-score'),
     scoreText: root.querySelector('#wl-score-text'),
+    scoreBreakdown: root.querySelector('#wl-score-breakdown'),
     scoreBg: root.querySelector('#wl-score-bg'),
     qr: root.querySelector('#wl-qr'),
     qrPanel: root.querySelector('#wl-qr-panel'),
@@ -142,6 +143,7 @@ export function initBoard(root) {
   function renderScore() {
     if (state.score === null) {
       el.scoreText.textContent = '';
+      el.scoreBreakdown.textContent = '';
       el.scoreBg.setAttribute('width', '0');
       el.scoreBg.setAttribute('height', '0');
       return;
@@ -149,16 +151,33 @@ export function initBoard(root) {
 
     el.scoreText.textContent = state.score === 0 ? 'MISSED IT' : `${state.score} POINTS!`;
 
-    // Size the backing pill to whatever the text turned out to be, so the
-    // score stays readable even when the needle is pointing right through it.
-    const box = el.scoreText.getBBox();
+    // e.g. "TEAM 1 +2   TEAM 2 +1" — how many points each team just gained.
+    el.scoreBreakdown.textContent = state.roundDeltas
+      ? `${state.teams[state.activeTeamIndex].name} +${state.roundDeltas[state.activeTeamIndex]}` +
+        `   ${state.teams[opposingTeamIndex()].name} +${state.roundDeltas[opposingTeamIndex()]}`
+      : '';
+
+    // Size the backing pill to wrap whatever text turned out to be there
+    // (one line or two), so the score stays readable even when the needle
+    // is pointing right through it.
+    const mainBox = el.scoreText.getBBox();
+    const breakdownBox = el.scoreBreakdown.textContent ? el.scoreBreakdown.getBBox() : null;
+
     const padX = 40;
     const padY = 18;
-    el.scoreBg.setAttribute('x', (box.x - padX).toFixed(2));
-    el.scoreBg.setAttribute('y', (box.y - padY).toFixed(2));
-    el.scoreBg.setAttribute('width', (box.width + padX * 2).toFixed(2));
-    el.scoreBg.setAttribute('height', (box.height + padY * 2).toFixed(2));
-    el.scoreBg.setAttribute('rx', ((box.height + padY * 2) / 2).toFixed(2));
+    const left = Math.min(mainBox.x, breakdownBox ? breakdownBox.x : mainBox.x);
+    const right = Math.max(
+      mainBox.x + mainBox.width,
+      breakdownBox ? breakdownBox.x + breakdownBox.width : mainBox.x + mainBox.width
+    );
+    const top = mainBox.y;
+    const bottom = breakdownBox ? breakdownBox.y + breakdownBox.height : mainBox.y + mainBox.height;
+
+    el.scoreBg.setAttribute('x', (left - padX).toFixed(2));
+    el.scoreBg.setAttribute('y', (top - padY).toFixed(2));
+    el.scoreBg.setAttribute('width', (right - left + padX * 2).toFixed(2));
+    el.scoreBg.setAttribute('height', (bottom - top + padY * 2).toFixed(2));
+    el.scoreBg.setAttribute('rx', ((bottom - top + padY * 2) / 2).toFixed(2));
   }
 
   /** Index of the team NOT currently moving the needle. */
@@ -194,7 +213,10 @@ export function initBoard(root) {
     root.dataset.revealed = String(state.phase === 'revealed');
     el.confirmOverlay.hidden = state.phase !== 'confirming';
     el.stealPanel.hidden = state.phase !== 'awaiting-call';
-    el.revealBtn.disabled = state.phase === 'confirming' || state.phase === 'revealed';
+    // During the steal-call step, Reveal stays disabled until the opposing
+    // team has made a call (left/right) or explicitly skipped it.
+    const canReveal = state.phase === 'aiming' || (state.phase === 'awaiting-call' && state.steal.decided);
+    el.revealBtn.disabled = !canReveal;
     el.revealBtn.textContent = state.phase === 'awaiting-call' || state.phase === 'revealed' ? 'Reveal' : 'Lock';
     // Next only makes sense once this round's reveal has actually happened.
     el.nextBtn.disabled = state.phase !== 'revealed';
@@ -256,10 +278,12 @@ export function initBoard(root) {
     if (state.phase !== 'awaiting-call') return;
     state.steal = { called: call, decided: true };
     renderStealPanel();
+    renderPhase();
   }
 
   function doReveal() {
-    if (state.phase !== 'awaiting-call') return;
+    // A steal decision (left/right/skip) must be made first.
+    if (state.phase !== 'awaiting-call' || !state.steal.decided) return;
 
     const activeIndex = state.activeTeamIndex;
     const opposingIndex = opposingTeamIndex();
