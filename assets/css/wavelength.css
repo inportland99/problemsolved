@@ -287,7 +287,7 @@
 /* ---- Spectrum labels ---- */
 
 .wl-label {
-  flex: 0 1 20%;
+  flex: 0 1 40%;
   min-width: 0;
   font-size: clamp(2.5rem, 5vh, 3rem);
   font-weight: 900;
@@ -318,7 +318,7 @@
 .wl-score {
   opacity: 0;
   transform-box: view-box;
-  transform-origin: 500px 380px;
+  transform-origin: 500px 360px;
 }
 
 .wl-score.is-revealed {
@@ -352,6 +352,19 @@
   letter-spacing: -0.02em;
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+/* Small per-team point breakdown under the main readout, e.g.
+   "TEAM 1 +2   TEAM 2 +1" — same green accent as the scoreboard's +N badges. */
+.wl-score-breakdown {
+  fill: #4ade80;
+  font-family: var(--wl-font);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  text-transform: uppercase;
 }
 
 /* ---- Footer controls ---- */

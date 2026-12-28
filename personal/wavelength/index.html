@@ -76,7 +76,9 @@
         
         <g id="wl-score" class="wl-score" aria-live="polite">
           <rect id="wl-score-bg" class="wl-score-bg" width="0" height="0"></rect>
-          <text id="wl-score-text" class="wl-score-text" x="500" y="380"></text>
+          <text id="wl-score-text" class="wl-score-text" x="500" y="360"></text>
+          
+          <text id="wl-score-breakdown" class="wl-score-breakdown" x="500" y="428"></text>
         </g>
       </svg>
     </div>
@@ -132,7 +134,7 @@
 
 <script type="module">
   
-  import { initBoard } from '/assets/js/wavelength/board.js?v=8';
+  import { initBoard } from '/assets/js/wavelength/board.js?v=10';
 
   try {
     initBoard(document.getElementById('wl-board'));
