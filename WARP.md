@@ -373,7 +373,7 @@ There is **no Supabase, no API, no persistence, and no realtime sync** in this f
                            ^ round     ^ labels   ^ target (0.0-1.0)
 ```
 
-The board redraws the QR on every next-round (`N`) and reroll (`R`), so re-scanning always yields the current round. The phone never updates on its own. A page refresh on the board simply starts a new game. Labels are percent-encoded in the hash so a literal `,` in a prompt cannot break parsing. The delimiter is a comma rather than a pipe (`|`): `|` is not a legal URL character, and some phone camera/QR apps percent-encode it to `%7C` before opening the link, which broke decoding on real devices.
+The board redraws the QR on every next-round (`N`), reroll (`R`), and category change (`C`), so re-scanning always yields the current round. The phone never updates on its own. A page refresh on the board simply starts a new game. Labels are percent-encoded in the hash so a literal `,` in a prompt cannot break parsing. The delimiter is a comma rather than a pipe (`|`): `|` is not a legal URL character, and some phone camera/QR apps percent-encode it to `%7C` before opening the link, which broke decoding on real devices.
 
 ### Pages and modules
 
@@ -382,7 +382,7 @@ The board redraws the QR on every next-round (`N`) and reroll (`R`), so re-scann
 - Both use `minimal.njk` with `pageCss: /assets/css/wavelength.css`, and contain only markup plus a small `<script type="module">` bootstrap.
 - `src/assets/js/wavelength/scoring.js` — pure, DOM-free: `BANDS`, `calculateScore()`, `bandRanges()`, `randomTarget()`, `clampPosition()`
 - `src/assets/js/wavelength/prompts.js` — **the only file to edit to add spectrum prompts**; `PROMPTS` array plus `pickPrompt(excludeIndex)`
-- `src/assets/js/wavelength/round.js` — `newRound()`, `rerollTarget()`, `encodeRound()`, `decodeRound()`, `clueUrlForRound()`
+- `src/assets/js/wavelength/round.js` — `newRound()`, `rerollTarget()`, `rerollCategory()`, `encodeRound()`, `decodeRound()`, `clueUrlForRound()`
 - `src/assets/js/wavelength/gauge.js` — SVG semicircle geometry (`GAUGE` constants, `pointOnArc()`, `bandArcPath()`)
 - `src/assets/js/wavelength/board.js` — board controller
 - `src/assets/js/wavelength/clue.js` — phone controller
@@ -396,7 +396,7 @@ Scoring bands are half-widths measured from the target center — 4 pts ≤ 0.02
 
 ### Board controls and game-loop phases
 
-`Left`/`Right` move (0.01 per tap, continuous glide while held); `Shift+Left`/`Shift+Right` fine-move (0.002); `PageUp`/`PageDown` mirror left/right for presentation clickers; `R` reroll target; `F` fullscreen; `Q` enlarge the QR.
+`Left`/`Right` move (0.01 per tap, continuous glide while held); `Shift+Left`/`Shift+Right` fine-move (0.002); `PageUp`/`PageDown` mirror left/right for presentation clickers; `R` reroll target; `C` change category (`rerollCategory()` — new prompt plus a fresh target, round number unchanged); `F` fullscreen; `Q` enlarge the QR. `R` and `C` (like `moveNeedle()`/`startHold()`) only act during `aiming`.
 
 `board.js` drives a `state.phase` state machine instead of a single reveal flag: `'aiming' -> 'confirming' -> 'awaiting-call' -> 'revealed'`. `Space`/`Enter` (`handlePrimaryAction()`) advances through it: in `aiming` it opens a confirmation modal (`openConfirm()`); in `confirming` it locks the needle and opens the steal-call UI (`confirmLock()`); in `awaiting-call` it performs the actual reveal (`doReveal()`). `Escape` cancels the confirmation modal back to `aiming`. `moveNeedle()`/`startHold()`/`reroll()` only act during `aiming`. `N` (`nextRound()`) resets to `aiming` and flips `state.activeTeamIndex`. `root.dataset.phase` and `root.dataset.revealed` (kept for the existing `[data-revealed='true']` CSS hook) mirror the phase for styling.
 

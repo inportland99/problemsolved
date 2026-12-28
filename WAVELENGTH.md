@@ -19,6 +19,7 @@ ESCAPE                = cancel the "lock in?" confirmation
 N                     = next round
 F                     = fullscreen
 R                     = reroll target
+C                     = change category (new spectrum, before locking in)
 ```
 
 Also supported:
@@ -30,10 +31,13 @@ Also supported:
 
 Tap an arrow key to nudge the needle; hold it down to glide continuously.
 The needle can only move during the "aiming" phase, before it's locked.
+Changing the category (`C` or the `New Category` button) also picks a
+fresh target, but only works before you lock the needle in.
 
-There are also on-screen `◀ ▶ Reveal Next` buttons, a `Lock It In` /
-`Cancel` pair in the confirmation popup, and `Left / Right / Skip Steal`
-buttons for the steal call — all mouse/trackpad backups for the keys above.
+There are also on-screen `◀ ▶ New Category Reveal Next` buttons, a
+`Lock It In` / `Cancel` pair in the confirmation popup, and
+`Left / Right / Skip Steal` buttons for the steal call — all mouse/trackpad
+backups for the keys above.
 
 ## How to play
 

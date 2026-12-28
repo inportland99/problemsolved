@@ -7,10 +7,10 @@
 // wavelength-clue.njk. Otherwise phones that already cached the old module
 // keep running stale code after a deploy (this bit us once: a decoder fix
 // shipped, but a phone's cached copy of round.js still ran the old logic).
-import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=10';
-import { newRound, rerollTarget, clueUrlForRound } from './round.js?v=10';
-import { bandRanges, calculateScore, clampPosition, stealCorrect } from './scoring.js?v=10';
-import { renderQr } from './qr.js?v=10';
+import { GAUGE, bandArcPath, bandLabelPoint, pointOnArc, positionToAngle } from './gauge.js?v=11';
+import { newRound, rerollTarget, rerollCategory, clueUrlForRound } from './round.js?v=11';
+import { bandRanges, calculateScore, clampPosition, stealCorrect } from './scoring.js?v=11';
+import { renderQr } from './qr.js?v=11';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -62,6 +62,7 @@ export function initBoard(root) {
     ],
     revealBtn: root.querySelector('#wl-btn-reveal'),
     nextBtn: root.querySelector('#wl-btn-next'),
+    categoryBtn: root.querySelector('#wl-btn-category'),
     confirmOverlay: root.querySelector('#wl-confirm-overlay'),
     confirmLockBtn: root.querySelector('#wl-confirm-lock'),
     confirmCancelBtn: root.querySelector('#wl-confirm-cancel'),
@@ -220,6 +221,8 @@ export function initBoard(root) {
     el.revealBtn.textContent = state.phase === 'awaiting-call' || state.phase === 'revealed' ? 'Reveal' : 'Lock';
     // Next only makes sense once this round's reveal has actually happened.
     el.nextBtn.disabled = state.phase !== 'revealed';
+    // Category can only change before the needle is locked.
+    el.categoryBtn.disabled = state.phase !== 'aiming';
   }
 
   function renderStealPanel() {
@@ -363,6 +366,14 @@ export function initBoard(root) {
     refreshQr();
   }
 
+  /** Swap to a different spectrum (and a fresh target) before locking in. */
+  function changeCategory() {
+    if (state.phase !== 'aiming') return;
+    state.round = rerollCategory(state.round);
+    renderRound();
+    refreshQr();
+  }
+
   function toggleFullscreen() {
     if (!document.fullscreenEnabled) return;
     if (document.fullscreenElement) {
@@ -490,6 +501,10 @@ export function initBoard(root) {
               setStealCall(null);
             }
             break;
+          case 'c':
+            event.preventDefault();
+            changeCategory();
+            break;
           default:
             break;
         }
@@ -512,6 +527,7 @@ export function initBoard(root) {
   bindHoldButton(root.querySelector('#wl-btn-right'), () => startHold(1, false), () => endHold(1));
   el.revealBtn.addEventListener('click', handlePrimaryAction);
   el.nextBtn.addEventListener('click', nextRound);
+  el.categoryBtn.addEventListener('click', changeCategory);
   el.qrPanel.addEventListener('click', () => el.qrPanel.classList.toggle('is-large'));
 
   el.confirmLockBtn.addEventListener('click', confirmLock);
